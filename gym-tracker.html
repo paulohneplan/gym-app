@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Gym-Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--tx:#1c1c1a;--mut:#707068;--ac:#0f766e;--act:#fff;--bd:#e2e2dc;--pr:#b45309;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--card:#212120;--tx:#f0f0ec;--mut:#9a9a92;--ac:#2dd4bf;--act:#062b27;--bd:#35352f;--pr:#fbbf24}}
+:root[data-theme="dark"]{--bg:#151514;--card:#212120;--tx:#f0f0ec;--mut:#9a9a92;--ac:#2dd4bf;--act:#062b27;--bd:#35352f;--pr:#fbbf24}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:16px;font-weight:600}
+.tabs button.on{background:var(--ac);color:var(--act);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:13px;color:var(--mut);margin:0 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ex{padding:10px 0;border-top:1px solid var(--bd)}
+.ex:first-of-type{border-top:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nm{font-weight:600}
+.nt{color:var(--mut);font-size:12px}
+.f{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:6px;align-items:end}
+.sr{display:grid;grid-template-columns:56px 1fr 1fr 44px;gap:8px;margin-top:6px;align-items:end}
+.sn{font-size:13px;color:var(--mut);padding-bottom:10px}
+.bar{display:flex;gap:8px;margin-top:8px}
+.ck{height:38px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--mut);font-size:18px}
+.ck.on{background:var(--ac);color:var(--act);border-color:var(--ac)}
+.cm{margin-top:8px;font-size:14px}
+.hint{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.hint b{color:var(--ac)}
+.sm{padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:14px}
+.bar .ok{margin-left:auto}
+label{display:block;font-size:11px;color:var(--mut)}
+input{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
+.ok{padding:9px 12px;border:0;border-radius:8px;background:var(--ac);color:var(--act);font-size:16px;font-weight:700}
+.ex.done .ok{background:var(--bd);color:var(--mut)}
+.ex.done .nm::after{content:" ✓";color:var(--ac)}
+.it{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.it:first-of-type{border-top:0}
+.it small{color:var(--mut)}
+.pr{color:var(--pr);font-weight:700;font-size:12px;margin-left:6px}
+.del{background:none;border:0;color:var(--mut);font-size:20px;padding:4px 8px}
+details summary{color:var(--mut);padding:4px 0}
+.empty{color:var(--mut);text-align:center;padding:12px 0}
+.io{display:flex;gap:8px;margin:8px 0}
+.io button{flex:1}
+.ds{color:var(--mut);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.nm{overflow-wrap:anywhere;min-width:0}
+.ed{background:none;border:0;color:var(--mut);font-size:18px;padding:2px 6px}
+.hd{display:flex;align-items:center;gap:6px}
+.new{width:100%;margin-top:6px;border-style:dashed}
+dialog{width:min(92vw,440px);box-sizing:border-box;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog label{margin-top:10px}
+textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:16px/1.4 inherit;font-family:inherit;resize:vertical}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.dbar{display:flex;gap:8px;margin-top:14px}
+.dbar .ok{margin-left:auto}
+.warn{color:#dc2626}
+</style>
+</head>
+<body>
+<main>
+<h1>🏋️ Gym-Tracker</h1>
+<div class="hint" id="hint"></div>
+<div class="tabs" id="tabs"></div>
+<div id="plan"></div>
+<details class="card"><summary>Eigene Übung eintragen</summary>
+  <div class="ex"><label for="n">Übung</label><input id="n" list="exl" autocomplete="off">
+  <datalist id="exl"></datalist>
+  <div class="f"><div><label>Sätze</label><input id="s" type="number" inputmode="numeric" value="3"></div><div><label>Wdh.</label><input id="r" type="number" inputmode="numeric" value="10"></div><div><label>kg</label><input id="w" type="number" inputmode="decimal" step="0.5"></div><button class="ok" id="add">+</button></div></div>
+</details>
+<h2>Logbuch</h2>
+<div id="log"></div>
+<div class="card"><h2>Datensicherung</h2>
+  <div class="nt">Deine Einträge liegen nur auf diesem Gerät. Exportiere sie ab und zu als Datei.</div>
+  <div class="io"><button class="sm" id="exp">Exportieren</button><button class="sm" id="imp">Importieren</button></div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <div class="nt" id="msg" role="status"></div>
+</div>
+</main>
+<dialog id="dlg"><form id="form" novalidate>
+  <h2 id="dt"></h2>
+  <label for="en">Name</label><input id="en" autocomplete="off" maxlength="80">
+  <label for="eb">Beschreibung (optional)</label><textarea id="eb" rows="4" maxlength="1000"></textarea>
+  <div class="g3"><div><label for="es">Sätze</label><input id="es" type="number" inputmode="numeric"></div><div><label for="er">Wdh.</label><input id="er" type="number" inputmode="numeric"></div><div><label for="ew">kg</label><input id="ew" type="number" inputmode="decimal" step="0.5"></div></div>
+  <div class="nt">Diese Vorgaben füllen die Felder vor, bis es einen Eintrag gibt. Danach zählen deine letzten Werte.</div>
+  <div class="nt warn" id="err" role="alert"></div>
+  <div class="dbar"><button type="button" class="sm warn" id="rm">Entfernen</button><button type="button" class="sm" id="cancel">Abbrechen</button><button class="ok">Speichern</button></div>
+</form></dialog>
+<script>
+var P={
+A:{'Plyo':[['Box Jumps',3,5,0]],'Grundübung':[['Kniebeuge',4,5,110]],'Accessoires':[['Back Extensions',2,10,110],['Schrägbankdrücken Kurzhantel',2,10,0],['HS Schulterdrücken',2,10,40],['Standing Calf Raise',1,6,155],['Biceps Curls stehend',2,10,15],['Tricep Pushdown',2,10,32.5]],'Core':[['Pallof Press (pro Seite)',2,10,12.5]]},
+B:{'Plyo':[['Plyo Push-ups erhöht',3,5,0]],'Grundübung':[['Bankdrücken',4,5,85]],'Accessoires':[['Rudern Kabel eng',2,10,70],['Seitheben Kabel',3,10,10],['Shrugs',2,10,30],['Leg Extensions',2,10,110],['Wadenheben sitzend',2,12,0],['HS Armstrecker einarmig',2,10,35]],'Core':[['Dead Bug (pro Seite)',2,10,0]]},
+C:{'Plyo':[['Broad Jumps',3,5,0]],'Grundübung':[['Deadlift',4,5,100]],'Accessoires':[['Pull-ups breit Obergriff',2,10,35],['Pull-ups eng Untergriff',1,10,35],['Hip Adduction',2,10,125],['Seated Leg Curls',2,10,95],['Preacher Curls',2,10,35],['Seitheben Kurzhantel',2,12,0]],'Core':[['Side Plank (Sek./Seite)',2,30,0]]}
+};
+var KEY='gym-log-v1',TK='gym-tab-v1',PK='gym-plan-v1',data=[],tab='A',draft=map(),dcom=map(),reopen=map(),FL=[];
+function map(){return Object.create(null)}
+// Eine Übung ist [Name, Sätze, Wdh., kg, Beschreibung]
+function cleanPlan(src){
+  if(!src||typeof src!=='object')return null;
+  var out={},seen=map();
+  Object.keys(P).forEach(function(day){out[day]={};Object.keys(P[day]).forEach(function(sec){
+    var list=src[day]&&Array.isArray(src[day][sec])?src[day][sec]:[];
+    out[day][sec]=[];
+    list.forEach(function(e){
+      if(!Array.isArray(e)||typeof e[0]!=='string')return;
+      var n=e[0].trim(),k=n.toLowerCase();if(!n||seen[k])return;seen[k]=1;
+      out[day][sec].push([n,Math.min(Math.round(num(e[1]))||1,20),Math.round(num(e[2]))||1,num(e[3]),typeof e[4]==='string'?e[4]:'']);
+    });
+  })});
+  return out;
+}
+try{P=cleanPlan(JSON.parse(localStorage.getItem(PK)))||P}catch(e){}
+function savePlan(){try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){alert('Speichern fehlgeschlagen. Bitte exportiere deine Einträge.')}}
+try{data=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){data=[]}
+data.forEach(function(e){if(!e.sets){e.sets=[];for(var j=0;j<(e.s||1);j++)e.sets.push({r:e.r,w:e.w})}});
+function dayOf(e){if(e.t)return e.t;for(var k in P)for(var s in P[k])for(var q=0;q<P[k][s].length;q++)if(P[k][s][q][0]===e.n)return k;return null}
+function nextOf(t){var ks=Object.keys(P);return ks[(ks.indexOf(t)+1)%ks.length]}
+function state(){
+ var td=data.filter(function(e){return e.d===today()&&dayOf(e)});
+ if(td.length)return{today:true,day:dayOf(td[td.length-1])};
+ var l=null;for(var i=data.length-1;i>=0;i--)if(dayOf(data[i])){l=data[i];break}
+ if(!l)return{today:false,day:null,next:'A'};
+ return{today:false,day:dayOf(l),d:l.d,next:nextOf(dayOf(l))};
+}
+function hint(){
+ var s=state(),h='';
+ if(s.today){var nm={},td=data.filter(function(e){return e.d===today()&&dayOf(e)===s.day});td.forEach(function(e){nm[e.n]=1});var tot=0,done=0;for(var k in P[s.day])P[s.day][k].forEach(function(x){tot++;if(nm[x[0]])done++});h='Heute: <b>Tag '+s.day+'</b> · '+done+' von '+tot+' Übungen eingetragen<br>Danach: Tag '+nextOf(s.day)}
+ else if(s.day){var g=P[s.day]['Grundübung'][0],m=g?g[0]:'',le=data.filter(function(e){return e.d===s.d&&e.n===m}).pop();h='Zuletzt: Tag '+s.day+' ('+fmt(s.d)+')'+(le?' · '+esc(m)+' '+sum(le):'')+'<br>Als Nächstes: <b>Tag '+s.next+'</b>'}
+ else h='Starte mit <b>Tag A</b>';
+ document.getElementById('hint').innerHTML=h;
+}
+tab=(function(){var s=state();return s.today?s.day:s.next})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Speichern fehlgeschlagen. Bitte exportiere deine Einträge.')}}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmt(k){var p=k.split('-');return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function last(n){for(var i=data.length-1;i>=0;i--)if(data[i].n===n)return data[i];return null}
+function maxw(e){return Math.max.apply(null,e.sets.map(function(x){return x.w||0}))}
+function sum(e){var any=false,t=e.sets.map(function(x){if(x.w)any=true;return x.r+(x.w?' @ '+x.w:'')}).join(' · ');return t+(any?' kg':'')}
+function getDraft(e){
+  if(!draft[e[0]]){var l=last(e[0]),src=l?l.sets:null;
+    draft[e[0]]=src?src.map(function(x){return{r:x.r,w:x.w}}):Array.apply(null,Array(e[1])).map(function(){return{r:e[2],w:e[3]}})}
+  return draft[e[0]];
+}
+function plan(){
+  var h='';FL=[];
+  Object.keys(P[tab]).forEach(function(sec){
+    h+='<div class="card"><h2>'+sec+'</h2>';var secNew='<button class="sm new" data-a="new" data-s="'+sec+'">+ Übung hinzufügen</button>';
+    P[tab][sec].forEach(function(e){
+      var i=FL.length;FL.push(e);var d=getDraft(e);
+      var ed='<button class="ed" data-a="edit" data-i="'+i+'" aria-label="Übung bearbeiten">✎</button>',ds=e[4]?'<div class="ds">'+esc(e[4])+'</div>':'';
+      var td=data.filter(function(x){return x.d===today()&&x.n===e[0]});
+      if(td.length&&!reopen[e[0]]){h+='<div class="ex done"><div class="top"><span class="nm">'+esc(e[0])+'</span><span class="hd">'+ed+'<button class="sm" data-a="again" data-i="'+i+'">Nochmal</button></span></div>'+ds+'<div class="nt">'+td.map(function(x){return sum(x)+(x.c?' – 💬 '+esc(x.c):'')}).join('<br>')+'</div></div>';return}
+      h+='<div class="ex"><div class="top"><span class="nm">'+esc(e[0])+'</span><span class="hd"><span class="nt">Plan: '+e[1]+'×'+e[2]+(e[3]?' @ '+e[3]+' kg':'')+'</span>'+ed+'</span></div>'+ds;
+      d.forEach(function(x,j){
+        h+='<div class="sr"><span class="sn">Satz '+(j+1)+'</span><div><label>Wdh.</label><input type="number" inputmode="numeric" value="'+x.r+'" data-i="'+i+'" data-j="'+j+'" data-k="r"></div><div><label>kg</label><input type="number" inputmode="decimal" step="0.5" value="'+x.w+'" data-i="'+i+'" data-j="'+j+'" data-k="w"></div><button class="ck'+(x.c?' on':'')+'" data-a="chk" data-i="'+i+'" data-j="'+j+'" aria-label="Satz abhaken">✓</button></div>';
+      });
+      h+='<input class="cm" placeholder="Kommentar (optional)" value="'+esc(dcom[e[0]]||'')+'" data-i="'+i+'" data-k="c">';
+      h+='<div class="bar"><button class="sm" data-a="rem" data-i="'+i+'">− Satz</button><button class="sm" data-a="add" data-i="'+i+'">+ Satz</button><button class="ok" data-a="log" data-i="'+i+'">Eintragen</button></div></div>';
+    });
+    h+=secNew+'</div>';
+  });
+  document.getElementById('plan').innerHTML=h;
+}
+function log(){
+  var best={},names={};
+  data.forEach(function(e){var k=e.n.toLowerCase(),m=maxw(e);if(!best[k]||m>best[k])best[k]=m;names[e.n]=1});
+  document.getElementById('exl').innerHTML=Object.keys(names).map(function(n){return '<option value="'+esc(n)+'">'}).join('');
+  var g={};data.forEach(function(e){(g[e.d]=g[e.d]||[]).push(e)});
+  var keys=Object.keys(g).sort().reverse(),h='';
+  if(!keys.length)h='<div class="empty">Noch keine Einträge.</div>';
+  keys.forEach(function(k){
+    h+='<div class="card"><h2>'+fmt(k)+'</h2>';
+    g[k].slice().reverse().forEach(function(e){
+      var m=maxw(e),pr=m>0&&m===best[e.n.toLowerCase()]?'<span class="pr">PR</span>':'';
+      h+='<div class="it"><div>'+esc(e.n)+pr+'<br><small>'+sum(e)+'</small>'+(e.c?'<br><small>💬 '+esc(e.c)+'</small>':'')+'</div><button class="del" data-id="'+e.id+'" aria-label="Löschen">×</button></div>';
+    });
+    h+='</div>';
+  });
+  document.getElementById('log').innerHTML=h;
+}
+function tabs(){
+  document.getElementById('tabs').innerHTML=Object.keys(P).map(function(t){return '<button data-t="'+t+'"'+(t===tab?' class="on"':'')+'>Tag '+t+'</button>'}).join('');
+}
+function all(){hint();tabs();plan();log()}
+document.getElementById('tabs').onclick=function(ev){var t=ev.target.getAttribute('data-t');if(t){tab=t;try{localStorage.setItem(TK,t)}catch(e){}all()}};
+document.getElementById('plan').oninput=function(ev){
+  var t=ev.target,i=t.getAttribute('data-i');if(i===null)return;
+  if(t.getAttribute('data-k')==='c'){dcom[FL[i][0]]=t.value;return}
+  draft[FL[i][0]][+t.getAttribute('data-j')][t.getAttribute('data-k')]=+t.value||0;
+};
+document.getElementById('plan').onclick=function(ev){
+  var a=ev.target.getAttribute('data-a'),i=ev.target.getAttribute('data-i');if(!a)return;
+  if(a==='new'){openEditor(ev.target.getAttribute('data-s'),null);return}
+  if(a==='edit'){openEditor(null,FL[i]);return}
+  var e=FL[i],d=getDraft(e);
+  if(a==='add')d.push(d.length?{r:d[d.length-1].r,w:d[d.length-1].w}:{r:e[2],w:e[3]});
+  if(a==='rem'&&d.length>1)d.pop();
+  if(a==='chk'){var st=d[+ev.target.getAttribute('data-j')];st.c=!st.c}
+  if(a==='again')reopen[e[0]]=1;
+  if(a==='log'){var ds=d.filter(function(x){return x.c});if(!ds.length)return;data.push({id:Date.now(),d:today(),n:e[0],t:tab,c:dcom[e[0]]||'',sets:ds.map(function(x){return{r:x.r||1,w:x.w||0}})});save();delete draft[e[0]];delete dcom[e[0]];delete reopen[e[0]]}
+  all();
+};
+var editing=null;
+function el(id){return document.getElementById(id)}
+function openEditor(sec,ex){
+  editing={sec:sec,ex:ex,day:tab};
+  el('dt').textContent=ex?'Übung bearbeiten':'Neue Übung · Tag '+tab+' · '+sec;
+  el('en').value=ex?ex[0]:'';el('eb').value=ex?ex[4]||'':'';
+  el('es').value=ex?ex[1]:3;el('er').value=ex?ex[2]:10;el('ew').value=ex&&ex[3]?ex[3]:'';
+  el('err').textContent='';el('rm').hidden=!ex;
+  el('dlg').showModal();
+}
+function nameTaken(name,self){
+  var k=name.toLowerCase();
+  return Object.keys(P).some(function(d){return Object.keys(P[d]).some(function(s){return P[d][s].some(function(x){return x!==self&&x[0].toLowerCase()===k})})});
+}
+el('form').onsubmit=function(ev){
+  ev.preventDefault();
+  var ex=editing.ex,n=el('en').value.trim();
+  if(!n){el('err').textContent='Bitte gib einen Namen ein.';return}
+  if(nameTaken(n,ex)){el('err').textContent='Eine Übung mit diesem Namen gibt es schon.';return}
+  var v=[n,Math.min(Math.round(num(el('es').value))||1,20),Math.round(num(el('er').value))||1,num(el('ew').value),el('eb').value.trim()];
+  if(!ex)P[editing.day][editing.sec].push(v);
+  else{
+    var old=ex[0];
+    if(v[1]!==ex[1]||v[2]!==ex[2]||v[3]!==ex[3])delete draft[old];
+    // Umbenennen nimmt das Logbuch mit, damit letzte Werte und Bestwerte erhalten bleiben
+    if(n!==old){data.forEach(function(e){if(e.n===old)e.n=n});[draft,dcom,reopen].forEach(function(m){if(old in m){m[n]=m[old];delete m[old]}});save()}
+    for(var j=0;j<5;j++)ex[j]=v[j];
+  }
+  savePlan();el('dlg').close();all();
+};
+el('cancel').onclick=function(){el('dlg').close()};
+el('rm').onclick=function(){
+  var ex=editing.ex,day=editing.day;
+  if(!confirm('„'+ex[0]+'“ aus dem Plan entfernen? Die Einträge im Logbuch bleiben erhalten.'))return;
+  data.forEach(function(e){if(e.n===ex[0]&&!e.t)e.t=day});save();
+  Object.keys(P[day]).forEach(function(s){P[day][s]=P[day][s].filter(function(x){return x!==ex})});
+  delete draft[ex[0]];delete dcom[ex[0]];delete reopen[ex[0]];
+  savePlan();el('dlg').close();all();
+};
+document.getElementById('add').onclick=function(){
+  var n=document.getElementById('n').value.trim();if(!n)return;
+  var c=Math.max(1,+document.getElementById('s').value||1),r=+document.getElementById('r').value||1,w=+document.getElementById('w').value||0,sets=[];
+  for(var j=0;j<c;j++)sets.push({r:r,w:w});
+  data.push({id:Date.now(),d:today(),n:n,sets:sets});save();document.getElementById('n').value='';all();
+};
+document.getElementById('log').onclick=function(ev){
+  var id=ev.target.getAttribute('data-id');
+  if(id){data=data.filter(function(e){return String(e.id)!==id});save();all()}
+};
+// Export: auf dem Handy über "Teilen", sonst als Download
+function msg(t){document.getElementById('msg').textContent=t}
+document.getElementById('exp').onclick=function(){
+  var name='gym-log-'+today()+'.json';
+  var json=JSON.stringify({app:'gym-tracker',version:2,plan:P,entries:data},null,1);
+  function download(){
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+    msg('Plan und '+data.length+' Einträge als '+name+' exportiert.');
+  }
+  var file=new File([json],name,{type:'application/json'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file]}).then(function(){msg('Plan und '+data.length+' Einträge exportiert.')},function(e){if(e.name!=='AbortError')download()});
+  }else download();
+};
+// Import: nur gültige Einträge übernehmen, vorhandene bleiben unverändert
+function num(v){v=+v;return isFinite(v)&&v>0?v:0}
+function clean(e){
+  if(!e||!Number.isSafeInteger(e.id)||typeof e.n!=='string'||!e.n.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(e.d))return null;
+  var src=Array.isArray(e.sets)?e.sets:Array.apply(null,Array(Math.min(num(e.s)||1,50))).map(function(){return e});
+  var sets=src.filter(Boolean).map(function(x){return{r:num(x.r),w:num(x.w)}});
+  if(!sets.length)return null;
+  var o={id:e.id,d:e.d,n:e.n,sets:sets};
+  if(Object.keys(P).indexOf(e.t)>=0)o.t=e.t;
+  if(typeof e.c==='string'&&e.c)o.c=e.c;
+  return o;
+}
+function importText(text){
+  var j;try{j=JSON.parse(text)}catch(e){msg('Die Datei ist keine gültige JSON-Datei.');return}
+  var list=Array.isArray(j)?j:j&&j.entries;
+  if(!Array.isArray(list)){msg('In der Datei stehen keine Gym-Einträge.');return}
+  var have={},added=0,dup=0,bad=0;data.forEach(function(e){have[e.id]=1});
+  list.forEach(function(x){var e=clean(x);if(!e)bad++;else if(have[e.id])dup++;else{have[e.id]=1;data.push(e);added++}});
+  if(added){data.sort(function(a,b){return a.d.localeCompare(b.d)||a.id-b.id});save()}
+  var plan=cleanPlan(j.plan),took=false;
+  if(plan&&JSON.stringify(plan)!==JSON.stringify(P)&&confirm('Die Datei enthält auch einen Trainingsplan. Deinen aktuellen Plan damit ersetzen?')){P=plan;savePlan();took=true}
+  if(added||took){draft=map();dcom=map();reopen=map();all()}
+  msg(added+' Einträge importiert'+(dup?', '+dup+' schon vorhanden':'')+(bad?', '+bad+' ungültig':'')+(took?', Plan übernommen':'')+'.');
+}
+document.getElementById('imp').onclick=function(){document.getElementById('file').click()};
+document.getElementById('file').onchange=function(ev){
+  var f=ev.target.files[0];if(!f)return;
+  f.text().then(importText,function(){msg('Die Datei konnte nicht gelesen werden.')});
+  ev.target.value='';
+};
+all();
+// Offline-Betrieb und dauerhafter Speicher
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('Offline-Modus nicht verfügbar',e)});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script>
+</body>
+</html>
