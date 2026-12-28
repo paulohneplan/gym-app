@@ -339,7 +339,9 @@ function deliver(blob,name,done){
 function shareFit(){
   var d=new Date(session.start),p=function(n){return String(n).padStart(2,'0')};
   var name='training-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.fit';
-  deliver(new Blob([fitFile(session.start,session.end,sessionSets())],{type:'application/octet-stream'}),name,function(){});
+  // Mindestens 45 Minuten: Bei unrealistisch kurzer Dauer zeigt Strava kein Gewicht
+  var sets=sessionSets(),start=Math.min(session.start,session.end-45*60000);
+  deliver(new Blob([fitFile(start,session.end,sets)],{type:'application/octet-stream'}),name,function(){});
 }
 
 function all(){if(!day(tab))tab=days[0].id;hint();training();tabs();plan();log()}
