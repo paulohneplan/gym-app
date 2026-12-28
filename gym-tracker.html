@@ -67,6 +67,7 @@ details summary{color:var(--mut);padding:4px 0}
 dialog{width:min(92vw,440px);box-sizing:border-box;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);padding:16px}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog label{margin-top:10px}
+input.bad{border-color:#dc2626}
 textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:16px/1.4 inherit;font-family:inherit;resize:vertical}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .dbar{display:flex;gap:8px;margin-top:14px}
@@ -85,7 +86,7 @@ textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bd)
 <details class="card"><summary>Eigene Übung eintragen</summary>
   <div class="ex"><label for="n">Übung</label><input id="n" list="exl" autocomplete="off">
   <datalist id="exl"></datalist>
-  <div class="f"><div><label>Sätze</label><input id="s" type="number" inputmode="numeric" value="3"></div><div><label>Wdh.</label><input id="r" type="number" inputmode="numeric" value="10"></div><div><label>kg</label><input id="w" type="number" inputmode="decimal" step="0.5"></div><button class="ok" id="add">+</button></div></div>
+  <div class="f"><div><label>Sätze</label><input id="s" type="number" inputmode="numeric" value="3"></div><div><label>Wdh.</label><input id="r" type="number" inputmode="numeric" value="10"></div><div><label>kg</label><input id="w" type="text" inputmode="decimal" autocomplete="off"></div><button class="ok" id="add">+</button></div></div>
 </details>
 <h2>Logbuch</h2>
 <div id="log"></div>
@@ -101,7 +102,7 @@ textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bd)
   <label for="en">Name</label><input id="en" autocomplete="off" maxlength="80">
   <label for="eb">Beschreibung (optional)</label><textarea id="eb" rows="4" maxlength="1000"></textarea>
   <label for="ec">Übungsart (für die Muskelgrafik in Strava)</label><select id="ec"></select>
-  <div class="g3"><div><label for="es">Sätze</label><input id="es" type="number" inputmode="numeric"></div><div><label for="er">Wdh.</label><input id="er" type="number" inputmode="numeric"></div><div><label for="ew">kg</label><input id="ew" type="number" inputmode="decimal" step="0.5"></div></div>
+  <div class="g3"><div><label for="es">Sätze</label><input id="es" type="number" inputmode="numeric"></div><div><label for="er">Wdh.</label><input id="er" type="number" inputmode="numeric"></div><div><label for="ew">kg</label><input id="ew" type="text" inputmode="decimal" autocomplete="off"></div></div>
   <div class="nt">Diese Vorgaben füllen die Felder vor, bis es einen Eintrag gibt. Danach zählen deine letzten Werte.</div>
   <div class="nt warn" id="err" role="alert"></div>
   <div class="dbar"><button type="button" class="sm warn" id="rm">Entfernen</button><button type="button" class="sm" id="cancel">Abbrechen</button><button class="ok">Speichern</button></div>
@@ -131,6 +132,10 @@ C:{'Plyo':[['Broad Jumps',3,5,0]],'Grundübung':[['Deadlift',4,5,100]],'Accessoi
 var KEY='gym-log-v1',TK='gym-tab-v1',PK='gym-plan-v1',SK='gym-session-v1',data=[],days=[],session=null,tab='',draft=map(),dcom=map(),reopen=map(),FL=[];
 function map(){return Object.create(null)}
 function num(v){v=+v;return isFinite(v)&&v>0?v:0}
+// Gewicht mit Komma oder Punkt lesen; leer = 0, ungültig = NaN
+function dec(v){v=String(v).trim();return v===''?0:/^(\d+([.,]\d*)?|[.,]\d+)$/.test(v)?+v.replace(',','.'):NaN}
+function kg(n){return String(n).replace('.',',')}
+var BADKG='Bitte gib das Gewicht als Zahl ein, zum Beispiel 1,5.';
 function el(id){return document.getElementById(id)}
 function text(v,max){return typeof v==='string'?v.trim().slice(0,max):''}
 function low(s){return s.toLowerCase()}
@@ -203,7 +208,7 @@ function clock(t){return new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function last(n){for(var i=data.length-1;i>=0;i--)if(data[i].n===n)return data[i];return null}
 function maxw(e){return Math.max.apply(null,e.sets.map(function(x){return x.w||0}))}
-function sum(e){var any=false,t=e.sets.map(function(x){if(x.w)any=true;return x.r+(x.w?' @ '+x.w:'')}).join(' · ');return t+(any?' kg':'')}
+function sum(e){var any=false,t=e.sets.map(function(x){if(x.w)any=true;return x.r+(x.w?' @ '+kg(x.w):'')}).join(' · ');return t+(any?' kg':'')}
 function key(n){return tab+'|'+n}
 function getDraft(e){
   var k=key(e[0]);
@@ -220,9 +225,9 @@ function plan(){
       var ed='<button class="ed" data-a="edit" data-i="'+i+'" aria-label="Übung bearbeiten">✎</button>',ds=e[4]?'<div class="ds">'+esc(e[4])+'</div>':'';
       var td=data.filter(function(x){return x.d===today()&&x.n===e[0]&&(!x.t||x.t===tab)});
       if(td.length&&!reopen[key(e[0])]){h+='<div class="ex done"><div class="top"><span class="nm">'+esc(e[0])+'</span><span class="hd">'+ed+'<button class="sm" data-a="again" data-i="'+i+'">Nochmal</button></span></div>'+ds+'<div class="nt">'+td.map(function(x){return sum(x)+(x.c?' – 💬 '+esc(x.c):'')}).join('<br>')+'</div></div>';return}
-      h+='<div class="ex"><div class="top"><span class="nm">'+esc(e[0])+'</span><span class="hd"><span class="nt">Plan: '+e[1]+'×'+e[2]+(e[3]?' @ '+e[3]+' kg':'')+'</span>'+ed+'</span></div>'+ds;
+      h+='<div class="ex"><div class="top"><span class="nm">'+esc(e[0])+'</span><span class="hd"><span class="nt">Plan: '+e[1]+'×'+e[2]+(e[3]?' @ '+kg(e[3])+' kg':'')+'</span>'+ed+'</span></div>'+ds;
       d.forEach(function(x,j){
-        h+='<div class="sr"><span class="sn">Satz '+(j+1)+'</span><div><label>Wdh.</label><input type="number" inputmode="numeric" value="'+x.r+'" data-i="'+i+'" data-j="'+j+'" data-k="r"></div><div><label>kg</label><input type="number" inputmode="decimal" step="0.5" value="'+x.w+'" data-i="'+i+'" data-j="'+j+'" data-k="w"></div><button class="ck'+(x.c?' on':'')+'" data-a="chk" data-i="'+i+'" data-j="'+j+'" aria-label="Satz abhaken">✓</button></div>';
+        h+='<div class="sr"><span class="sn">Satz '+(j+1)+'</span><div><label>Wdh.</label><input type="number" inputmode="numeric" value="'+x.r+'" data-i="'+i+'" data-j="'+j+'" data-k="r"></div><div><label>kg</label><input type="text" inputmode="decimal" autocomplete="off" value="'+esc(x.bad||kg(x.w))+'"'+(x.bad?' class="bad"':'')+' data-i="'+i+'" data-j="'+j+'" data-k="w"></div><button class="ck'+(x.c?' on':'')+'" data-a="chk" data-i="'+i+'" data-j="'+j+'" aria-label="Satz abhaken">✓</button></div>';
       });
       h+='<input class="cm" placeholder="Kommentar (optional)" value="'+esc(dcom[key(e[0])]||'')+'" data-i="'+i+'" data-k="c">';
       h+='<div class="bar"><button class="sm" data-a="rem" data-i="'+i+'">− Satz</button><button class="sm" data-a="add" data-i="'+i+'">+ Satz</button><button class="ok" data-a="log" data-i="'+i+'">Eintragen</button></div></div>';
@@ -350,7 +355,11 @@ el('tabs').onclick=function(ev){var t=ev.target.getAttribute('data-t');if(t){tab
 el('plan').oninput=function(ev){
   var t=ev.target,i=t.getAttribute('data-i');if(i===null)return;
   if(t.getAttribute('data-k')==='c'){dcom[key(FL[i][0])]=t.value;return}
-  draft[key(FL[i][0])][+t.getAttribute('data-j')][t.getAttribute('data-k')]=+t.value||0;
+  var x=draft[key(FL[i][0])][+t.getAttribute('data-j')];
+  if(t.getAttribute('data-k')==='r'){x.r=+t.value||0;return}
+  var w=dec(t.value),bad=isNaN(w);
+  t.classList.toggle('bad',bad);
+  if(bad)x.bad=t.value;else{x.w=w;delete x.bad}
 };
 el('plan').onclick=function(ev){
   var t=ev.target,a=t.getAttribute('data-a'),i=t.getAttribute('data-i'),s=t.getAttribute('data-s');if(!a)return;
@@ -365,6 +374,7 @@ el('plan').onclick=function(ev){
   if(a==='again')reopen[k]=1;
   if(a==='log'){
     var ds=d.filter(function(x){return x.c});if(!ds.length)return;
+    if(ds.some(function(x){return x.bad})){alert(BADKG);return}
     var now=Date.now();
     if(!session||session.end){session={start:now};saveSession()}
     data.push({id:now,d:today(),n:e[0],t:tab,c:dcom[k]||'',sets:ds.map(function(x){return{r:x.r||1,w:x.w||0}})});save();delete draft[k];delete dcom[k];delete reopen[k];
@@ -379,7 +389,7 @@ function openEditor(sec,ex){
   editing={sec:sec,ex:ex,cat:false};
   el('dt').textContent=ex?'Übung bearbeiten':'Neue Übung · '+day(tab).name+' · '+sec.name;
   el('en').value=ex?ex[0]:'';el('eb').value=ex?ex[4]:'';el('ec').value=ex?ex[5]:NOCAT;
-  el('es').value=ex?ex[1]:3;el('er').value=ex?ex[2]:10;el('ew').value=ex&&ex[3]?ex[3]:'';
+  el('es').value=ex?ex[1]:3;el('er').value=ex?ex[2]:10;el('ew').value=ex&&ex[3]?kg(ex[3]):'';
   el('err').textContent='';el('rm').hidden=!ex;
   el('dlg').showModal();
 }
@@ -390,9 +400,10 @@ el('form').onsubmit=function(ev){
   var ex=editing.ex,n=el('en').value.trim();
   if(!n){el('err').textContent='Bitte gib einen Namen ein.';return}
   if(exercises(day(tab)).some(function(x){return x!==ex&&low(x[0])===low(n)})){el('err').textContent='Diese Übung gibt es an diesem Tag schon.';return}
+  if(isNaN(dec(el('ew').value))){el('err').textContent=BADKG;return}
   var other=findEx(n);
   if(ex&&low(n)!==low(ex[0])&&other){el('err').textContent='So heißt schon eine andere Übung.';return}
-  var v=[n,Math.min(Math.round(num(el('es').value))||1,20),Math.round(num(el('er').value))||1,num(el('ew').value),el('eb').value.trim(),+el('ec').value];
+  var v=[n,Math.min(Math.round(num(el('es').value))||1,20),Math.round(num(el('er').value))||1,dec(el('ew').value),el('eb').value.trim(),+el('ec').value];
   // Gleiche Übung an mehreren Tagen: Name, Beschreibung und Art gelten überall
   function shared(old){days.forEach(function(d){exercises(d).forEach(function(x){if(x!==ex&&low(x[0])===low(old)){x[0]=v[0];x[4]=v[4];x[5]=v[5]}})})}
   if(!ex){
@@ -465,7 +476,8 @@ el('editday').onclick=function(){openGroup('day',day(tab))};
 
 el('add').onclick=function(){
   var n=el('n').value.trim();if(!n)return;
-  var c=Math.max(1,+el('s').value||1),r=+el('r').value||1,w=+el('w').value||0,sets=[];
+  var c=Math.max(1,+el('s').value||1),r=+el('r').value||1,w=dec(el('w').value),sets=[];
+  if(isNaN(w)){alert(BADKG);return}
   for(var j=0;j<c;j++)sets.push({r:r,w:w});
   var now=Date.now();
   if(!session||session.end){session={start:now};saveSession()}
